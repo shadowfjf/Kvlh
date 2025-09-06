@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ذكاء اصطناعي - GPT-5 mini</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f8fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .chat-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .chat-history {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        
+        .user-message {
+            background-color: #dcf8c6;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .ai-message {
+            background-color: #e8ebee;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #eee;
+        }
+        
+        #user-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 1rem;
+        }
+        
+        #send-btn {
+            background-color: #6e8efb;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 12px 20px;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        #send-btn:hover {
+            background-color: #5a7de3;
+        }
+        
+        #send-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background-color: #e8ebee;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            width: fit-content;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            float: left;
+            margin: 0 1px;
+            background-color: #9E9EA1;
+            display: block;
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+        
+        .typing-indicator span:nth-of-type(1) {
+            animation: typing 1s infinite;
+        }
+        
+        .typing-indicator span:nth-of-type(2) {
+            animation: typing 1s infinite 0.33s;
+        }
+        
+        .typing-indicator span:nth-of-type(3) {
+            animation: typing 1s infinite 0.66s;
+        }
+        
+        @keyframes typing {
+            0%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            50% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .chat-history {
+                height: 300px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ذكاء اصطناعي - GPT-5 mini</h1>
+            <p class="description">تحدث مع الذكاء الاصطناعي واحصل على إجابات ذكية</p>
+        </header>
+        
+        <div class="chat-container">
+            <div class="chat-history" id="chat-history">
+                <div class="message ai-message">
+                    مرحبا! أنا مساعدك الذكي. كيف يمكنني مساعدتك اليوم؟
+                </div>
+                <!-- سيتم إضافة الرسائل هنا ديناميكيًا -->
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="اكتب رسالتك هنا..." autocomplete="off">
+                <button id="send-btn">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatHistory = document.getElementById('chat-history');
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const typingIndicator = document.getElementById('typing-indicator');
+            
+            // تمرير الرسالة إلى API والحصول على الرد
+            async function getAIResponse(message) {
+                try {
+                    // تشفير النص لاستخدامه في URL
+                    const encodedText = encodeURIComponent(message);
+                    const apiUrl = `http://api.x7m.site/apis/v2/GPT-5%20mini.php?text=${encodedText}`;
+                    
+                    const response = await fetch(apiUrl);
+                    
+                    if (!response.ok) {
+                        throw new Error('فشل في الاتصال بالخادم');
+                    }
+                    
+                    const data = await response.json();
+                    return data.response || data.message || "عذرًا، لم أستطع فهم طلبك.";
+                } catch (error) {
+                    console.error('Error:', error);
+                    return "عذرًا، حدث خطأ أثناء معالجة طلبك. يرجى المحاولة مرة أخرى.";
+                }
+            }
+            
+            // إضافة رسالة إلى سجل المحادثة
+            function addMessage(message, isUser) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isUser ? 'user-message' : 'ai-message');
+                messageDiv.textContent = message;
+                chatHistory.appendChild(messageDiv);
+                
+                // التمرير إلى الأسفل لعرض أحدث الرسائل
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }
+            
+            // معالجة إرسال الرسالة
+            async function handleSendMessage() {
+                const message = userInput.value.trim();
+                
+                if (!message) return;
+                
+                // إضافة رسالة المستخدم إلى المحادثة
+                addMessage(message, true);
+                
+                // مسح حقل الإدخال
+                userInput.value = '';
+                
+                // تعطيل الزر أثناء المعالجة
+                sendBtn.disabled = true;
+                
+                // عرض مؤشر الكتابة
+                typingIndicator.style.display = 'block';
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+                
+                try {
+                    // الحصول على الرد من API
+                    const aiResponse = await getAIResponse(message);
+                    
+                    // إخفاء مؤشر الكتابة
+                    typingIndicator.style.display = 'none';
+                    
+                    // إضافة رد الذكاء الاصطناعي إلى المحادثة
+                    addMessage(aiResponse, false);
+                } catch (error) {
+                    // إخفاء مؤشر الكتابة
+                    typingIndicator.style.display = 'none';
+                    
+                    // إضافة رسالة خطأ
+                    addMessage("عذرًا، حدث خطأ أثناء الاتصال بالخادم. يرجى المحاولة مرة أخرى.", false);
+                } finally {
+                    // تمكين الزر مرة أخرى
+                    sendBtn.disabled = false;
+                    userInput.focus();
+                }
+            }
+            
+            // إضافة مستمعي الأحداث
+            sendBtn.addEventListener('click', handleSendMessage);
+            
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleSendMessage();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
